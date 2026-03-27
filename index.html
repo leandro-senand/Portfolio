@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Leandro Machado — Portfólio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#090d1a',
+              900: '#0d1422',
+              800: '#121c30',
+              700: '#1a2844',
+            },
+            gold: {
+              400: '#c9a84c',
+              500: '#b8952e',
+              300: '#e0c97a',
+            },
+            slate2: {
+              300: '#94a3b8',
+              400: '#64748b',
+              500: '#475569',
+            }
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+            body: ['"DM Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { scroll-behavior: smooth; }
+    body { background-color: #090d1a; color: #e2e8f0; font-family: 'DM Sans', sans-serif; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #090d1a; }
+    ::-webkit-scrollbar-thumb { background: #c9a84c; border-radius: 3px; }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* Gold underline accent */
+    .gold-line::after {
+      content: '';
+      display: block;
+      width: 48px;
+      height: 3px;
+      background: linear-gradient(90deg, #c9a84c, #e0c97a);
+      margin-top: 12px;
+      border-radius: 2px;
+    }
+
+    /* Nav active */
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 2px;
+      background: #c9a84c;
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    /* Card hover */
+    .card-hover {
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      border: 1px solid #1a2844;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(201, 168, 76, 0.08);
+      border-color: #c9a84c44;
+    }
+
+    /* Timeline connector */
+    .timeline-dot {
+      width: 14px; height: 14px;
+      background: #c9a84c;
+      border-radius: 50%;
+      border: 3px solid #090d1a;
+      box-shadow: 0 0 0 2px #c9a84c44;
+      flex-shrink: 0;
+    }
+
+    /* Section fade-in */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.7s ease both; }
+
+    /* Hero gradient */
+    .hero-gradient {
+      background: radial-gradient(ellipse at 20% 50%, #1a2844 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 20%, #c9a84c11 0%, transparent 50%);
+    }
+
+    /* Badge */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      background: #c9a84c18;
+      border: 1px solid #c9a84c44;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      color: #e0c97a;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    /* Input focus */
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #c9a84c !important;
+      box-shadow: 0 0 0 3px #c9a84c18;
+    }
+
+    /* Mobile menu */
+    .mobile-menu {
+      transition: max-height 0.3s ease, opacity 0.3s ease;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ── DATA ──────────────────────────────────────────────────────────────────────
+
+const DATA = {
+  name: "Leandro Machado",
+  fullName: "Leandro Sena de Andrade Machado",
+  role: "Engenheiro de Software · Desenvolvedor Independente",
+  tagline: "Construindo soluções com propósito — do código à gestão.",
+  about: {
+    pt: `Sou Leandro Machado, estudante de Engenharia de Software na PUC Minas e desenvolvedor independente apaixonado por criar soluções digitais que resolvem problemas reais. Combino visão de gestão com habilidades técnicas para entregar produtos completos — do planejamento ao deploy.
+
+Meu objetivo é construir minha própria empresa de tecnologia, desenvolvendo produtos e serviços inovadores que impactem positivamente pessoas e negócios.`,
+    en: `I'm Leandro Machado, a Software Engineering student at PUC Minas and an independent developer passionate about building digital solutions that solve real problems. I combine management vision with technical skills to deliver complete products — from planning to deployment.
+
+My goal is to build my own technology company, developing innovative products and services that positively impact people and businesses.`,
+  },
+  contact: {
+    email: "leandrosennand@gmail.com",
+    linkedin: "https://linkedin.com/in/seu-perfil", // ← substitua
+    github: "https://github.com/seu-usuario",       // ← substitua
+    whatsapp: "",                                    // ← adicione se quiser
+  },
+  projects: [
+    {
+      name: "Projeto 01",
+      year: "2024",
+      description: "Descrição do projeto — o que ele faz, qual problema resolve.",
+      techs: ["React", "Node.js", "PostgreSQL"],
+      github: "#",
+      image: null,
+    },
+    {
+      name: "Projeto 02",
+      year: "2024",
+      description: "Descrição do projeto — o que ele faz, qual problema resolve.",
+      techs: ["Python", "FastAPI", "Docker"],
+      github: "#",
+      image: null,
+    },
+    // ← adicione mais projetos aqui
+  ],
+  experiences: [
+    {
+      company: "Desenvolvedor Independente",
+      role: "Freelancer / Dev Solo",
+      period: "2023 — Presente",
+      description: "Desenvolvimento de aplicações web sob demanda para clientes, cobrindo front-end, back-end e deploy em nuvem.",
+    },
+    // ← adicione mais experiências aqui
+  ],
+};
+
+// ── ICONS ────────────────────────────────────────────────────────────────────
+
+const IconEmail = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-5 h-5">
+    <rect x="2" y="4" width="20" height="16" rx="2"/>
+    <path d="M2 7l10 7 10-7"/>
+  </svg>
+);
+const IconGithub = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+    <path d="M12 2C6.477 2 2 6.484 2 12.021c0 4.428 2.865 8.184 6.839 9.504.5.092.682-.217.682-.483 0-.237-.009-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844a9.59 9.59 0 012.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482C19.138 20.2 22 16.447 22 12.021 22 6.484 17.523 2 12 2z"/>
+  </svg>
+);
+const IconLinkedin = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+    <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/>
+    <circle cx="4" cy="4" r="2"/>
+  </svg>
+);
+const IconWhatsapp = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+  </svg>
+);
+const IconMenu = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-6 h-6">
+    <path d="M3 12h18M3 6h18M3 18h18"/>
+  </svg>
+);
+const IconClose = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-6 h-6">
+    <path d="M18 6L6 18M6 6l12 12"/>
+  </svg>
+);
+const IconExternal = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
+    <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/>
+  </svg>
+);
+
+// ── NAVBAR ───────────────────────────────────────────────────────────────────
+
+function Navbar() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const links = [
+    { label: 'Sobre', href: '#sobre' },
+    { label: 'Projetos', href: '#projetos' },
+    { label: 'Experiências', href: '#experiencias' },
+    { label: 'Contato', href: '#contato' },
+  ];
+
+  const navClick = (href) => {
+    setOpen(false);
+    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-navy-950/95 backdrop-blur-md shadow-lg shadow-black/30' : 'bg-transparent'}`}>
+      <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+        <a href="#hero" onClick={e => { e.preventDefault(); navClick('#hero'); }}
+           className="font-display text-xl font-bold text-white tracking-tight">
+          LM<span className="text-gold-400">.</span>
+        </a>
+        {/* Desktop */}
+        <div className="hidden md:flex gap-8">
+          {links.map(l => (
+            <button key={l.href} onClick={() => navClick(l.href)}
+              className="nav-link text-slate-300 hover:text-gold-400 text-sm font-medium tracking-wide transition-colors duration-200">
+              {l.label}
+            </button>
+          ))}
+        </div>
+        {/* Mobile toggle */}
+        <button className="md:hidden text-slate-300 hover:text-gold-400" onClick={() => setOpen(!open)}>
+          {open ? <IconClose /> : <IconMenu />}
+        </button>
+      </div>
+      {/* Mobile menu */}
+      <div className="mobile-menu md:hidden" style={{ maxHeight: open ? '300px' : '0', opacity: open ? 1 : 0 }}>
+        <div className="bg-navy-900/98 backdrop-blur-md px-6 pb-6 pt-2 flex flex-col gap-4 border-t border-navy-700">
+          {links.map(l => (
+            <button key={l.href} onClick={() => navClick(l.href)}
+              className="text-left text-slate-300 hover:text-gold-400 font-medium py-1 transition-colors">
+              {l.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+// ── HERO ─────────────────────────────────────────────────────────────────────
+
+function Hero() {
+  return (
+    <section id="hero" className="hero-gradient min-h-screen flex items-center relative overflow-hidden">
+      {/* decorative grid */}
+      <div className="absolute inset-0 opacity-5"
+        style={{ backgroundImage: 'linear-gradient(#c9a84c 1px, transparent 1px), linear-gradient(90deg, #c9a84c 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
+      {/* decorative circle */}
+      <div className="absolute right-0 top-1/4 w-96 h-96 rounded-full opacity-5"
+        style={{ background: 'radial-gradient(circle, #c9a84c 0%, transparent 70%)' }} />
+
+      <div className="max-w-6xl mx-auto px-6 py-32 relative z-10">
+        <div className="fade-up">
+          <span className="badge mb-6 inline-block">Engenharia de Software · PUC Minas</span>
+          <h1 className="font-display text-5xl md:text-7xl font-black text-white leading-tight mb-6">
+            Leandro<br/><span className="text-gold-400">Machado</span>
+          </h1>
+          <p className="text-slate-300 text-lg md:text-xl max-w-xl mb-10 leading-relaxed font-light">
+            {DATA.tagline}
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <button onClick={() => document.querySelector('#projetos')?.scrollIntoView({ behavior: 'smooth' })}
+              className="px-7 py-3 bg-gold-400 hover:bg-gold-300 text-navy-950 font-semibold rounded-lg transition-all duration-200 hover:shadow-lg hover:shadow-gold-400/20">
+              Ver Projetos
+            </button>
+            <button onClick={() => document.querySelector('#contato')?.scrollIntoView({ behavior: 'smooth' })}
+              className="px-7 py-3 border border-slate-600 hover:border-gold-400 text-slate-300 hover:text-gold-400 font-medium rounded-lg transition-all duration-200">
+              Entre em Contato
+            </button>
+          </div>
+        </div>
+
+        {/* stats */}
+        <div className="mt-20 grid grid-cols-2 md:grid-cols-3 gap-6 max-w-lg">
+          {[
+            { value: '4º', label: 'Período' },
+            { value: 'Dev', label: 'Independente' },
+            { value: '∞', label: 'Ambição' },
+          ].map(s => (
+            <div key={s.label} className="border border-navy-700 rounded-xl p-4 bg-navy-900/50 backdrop-blur-sm">
+              <div className="font-display text-2xl font-bold text-gold-400">{s.value}</div>
+              <div className="text-slate-400 text-xs mt-1">{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── ABOUT ─────────────────────────────────────────────────────────────────────
+
+function About() {
+  const [lang, setLang] = useState('pt');
+  return (
+    <section id="sobre" className="py-28 max-w-6xl mx-auto px-6">
+      <div className="mb-12">
+        <h2 className="font-display text-4xl font-bold text-white gold-line">Sobre Mim</h2>
+      </div>
+      <div className="grid md:grid-cols-2 gap-16 items-start">
+        {/* text */}
+        <div>
+          <div className="flex gap-2 mb-6">
+            {['pt', 'en'].map(l => (
+              <button key={l} onClick={() => setLang(l)}
+                className={`px-4 py-1.5 rounded-lg text-sm font-medium border transition-all duration-200 ${lang === l ? 'bg-gold-400 text-navy-950 border-gold-400' : 'border-navy-700 text-slate-400 hover:border-gold-400 hover:text-gold-400'}`}>
+                {l === 'pt' ? '🇧🇷 Português' : '🇺🇸 English'}
+              </button>
+            ))}
+          </div>
+          <p className="text-slate-300 leading-relaxed text-base whitespace-pre-line">
+            {DATA.about[lang]}
+          </p>
+        </div>
+        {/* skills */}
+        <div>
+          <h3 className="text-gold-400 font-semibold text-sm uppercase tracking-widest mb-6">Tecnologias & Habilidades</h3>
+          <div className="flex flex-wrap gap-2">
+            {['React', 'JavaScript', 'TypeScript', 'Node.js', 'Python', 'Java', 'SQL', 'Git', 'Docker', 'Tailwind CSS', 'REST APIs', 'Agile/Scrum'].map(s => (
+              <span key={s} className="badge">{s}</span>
+            ))}
+          </div>
+          <div className="mt-10 p-6 bg-navy-800/60 border border-navy-700 rounded-xl">
+            <p className="text-slate-400 text-sm leading-relaxed italic">
+              "Meu objetivo é construir minha própria empresa de tecnologia — desenvolvendo produtos que impactem pessoas e negócios de forma genuína."
+            </p>
+            <p className="text-gold-400 text-sm font-semibold mt-3">— Leandro Machado</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── PROJECTS ──────────────────────────────────────────────────────────────────
+
+function Projects() {
+  return (
+    <section id="projetos" className="py-28 bg-navy-900/40">
+      <div className="max-w-6xl mx-auto px-6">
+        <div className="mb-12">
+          <h2 className="font-display text-4xl font-bold text-white gold-line">Projetos</h2>
+          <p className="text-slate-400 mt-6 text-sm">Do mais antigo ao mais recente.</p>
+        </div>
+
+        <div className="relative">
+          {/* vertical line */}
+          <div className="absolute left-6 top-0 bottom-0 w-px bg-gradient-to-b from-gold-400 via-navy-700 to-transparent hidden md:block" />
+
+          <div className="flex flex-col gap-10">
+            {DATA.projects.map((p, i) => (
+              <div key={i} className="md:pl-20 relative">
+                {/* dot */}
+                <div className="absolute left-[17px] top-6 timeline-dot hidden md:block" />
+                <div className="card-hover bg-navy-800/60 backdrop-blur-sm rounded-2xl p-7">
+                  <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
+                    <div>
+                      <span className="text-gold-400 text-xs font-mono">{p.year}</span>
+                      <h3 className="font-display text-xl font-bold text-white mt-1">{p.name}</h3>
+                    </div>
+                    <a href={p.github} target="_blank" rel="noopener noreferrer"
+                      className="flex items-center gap-2 text-slate-400 hover:text-gold-400 text-sm transition-colors">
+                      <IconGithub /> Ver repositório <IconExternal />
+                    </a>
+                  </div>
+                  <p className="text-slate-400 text-sm leading-relaxed mb-5">{p.description}</p>
+                  {/* project image placeholder */}
+                  {!p.image && (
+                    <div className="w-full h-40 rounded-xl border border-dashed border-navy-700 flex items-center justify-center text-slate-600 text-sm mb-5">
+                      [ Adicione uma imagem ou GIF do projeto ]
+                    </div>
+                  )}
+                  <div className="flex flex-wrap gap-2">
+                    {p.techs.map(t => <span key={t} className="badge">{t}</span>)}
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            {/* Add project hint */}
+            <div className="md:pl-20 relative">
+              <div className="absolute left-[17px] top-6 w-3.5 h-3.5 rounded-full border-2 border-dashed border-navy-600 hidden md:block" />
+              <div className="border border-dashed border-navy-700 rounded-2xl p-7 text-center text-slate-600 text-sm">
+                + Adicione seus projetos em <code className="text-gold-400/60">DATA.projects</code> no código
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── EXPERIENCES ───────────────────────────────────────────────────────────────
+
+function Experiences() {
+  return (
+    <section id="experiencias" className="py-28 max-w-6xl mx-auto px-6">
+      <div className="mb-12">
+        <h2 className="font-display text-4xl font-bold text-white gold-line">Experiências</h2>
+      </div>
+      <div className="flex flex-col gap-6">
+        {DATA.experiences.map((e, i) => (
+          <div key={i} className="card-hover bg-navy-800/60 backdrop-blur-sm rounded-2xl p-7 flex flex-col md:flex-row gap-6">
+            <div className="md:w-48 flex-shrink-0">
+              <span className="text-gold-400 text-xs font-mono">{e.period}</span>
+            </div>
+            <div>
+              <h3 className="font-display text-xl font-bold text-white">{e.company}</h3>
+              <p className="text-gold-400 text-sm font-medium mt-1 mb-3">{e.role}</p>
+              <p className="text-slate-400 text-sm leading-relaxed">{e.description}</p>
+            </div>
+          </div>
+        ))}
+        <div className="border border-dashed border-navy-700 rounded-2xl p-7 text-center text-slate-600 text-sm">
+          + Adicione suas experiências em <code className="text-gold-400/60">DATA.experiences</code> no código
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── CONTACT ───────────────────────────────────────────────────────────────────
+
+function Contact() {
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [sent, setSent] = useState(false);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const subject = encodeURIComponent(`Contato via portfólio — ${form.name}`);
+    const body = encodeURIComponent(`Nome: ${form.name}\nE-mail: ${form.email}\n\nMensagem:\n${form.message}`);
+    window.location.href = `mailto:${DATA.contact.email}?subject=${subject}&body=${body}`;
+    setSent(true);
+  };
+
+  const socials = [
+    { label: 'E-mail', icon: <IconEmail />, href: `mailto:${DATA.contact.email}`, value: DATA.contact.email },
+    { label: 'LinkedIn', icon: <IconLinkedin />, href: DATA.contact.linkedin, value: 'linkedin.com/in/seu-perfil' },
+    { label: 'GitHub', icon: <IconGithub />, href: DATA.contact.github, value: 'github.com/seu-usuario' },
+    ...(DATA.contact.whatsapp ? [{ label: 'WhatsApp', icon: <IconWhatsapp />, href: `https://wa.me/${DATA.contact.whatsapp}`, value: DATA.contact.whatsapp }] : []),
+  ];
+
+  return (
+    <section id="contato" className="py-28 bg-navy-900/40">
+      <div className="max-w-6xl mx-auto px-6">
+        <div className="mb-12">
+          <h2 className="font-display text-4xl font-bold text-white gold-line">Contato</h2>
+          <p className="text-slate-400 mt-6">Vamos conversar sobre seu próximo projeto.</p>
+        </div>
+        <div className="grid md:grid-cols-2 gap-16">
+          {/* social links */}
+          <div>
+            <h3 className="text-gold-400 font-semibold text-sm uppercase tracking-widest mb-6">Onde me encontrar</h3>
+            <div className="flex flex-col gap-4">
+              {socials.map(s => (
+                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-4 p-4 border border-navy-700 rounded-xl hover:border-gold-400 hover:bg-navy-800/60 transition-all duration-200 group">
+                  <span className="text-gold-400 group-hover:scale-110 transition-transform">{s.icon}</span>
+                  <div>
+                    <div className="text-slate-400 text-xs">{s.label}</div>
+                    <div className="text-white text-sm font-medium">{s.value}</div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* form */}
+          <div>
+            <h3 className="text-gold-400 font-semibold text-sm uppercase tracking-widest mb-6">Enviar mensagem</h3>
+            {sent ? (
+              <div className="p-6 border border-gold-400/30 bg-gold-400/10 rounded-xl text-gold-300 text-sm">
+                ✓ Redirecionado para seu e-mail! Certifique-se de enviar a mensagem no cliente de e-mail.
+              </div>
+            ) : (
+              <div className="flex flex-col gap-4">
+                <input type="text" placeholder="Seu nome" value={form.name}
+                  onChange={e => setForm({ ...form, name: e.target.value })}
+                  className="w-full bg-navy-800/60 border border-navy-700 rounded-xl px-4 py-3 text-white text-sm placeholder-slate-600 transition-all duration-200" />
+                <input type="email" placeholder="Seu e-mail" value={form.email}
+                  onChange={e => setForm({ ...form, email: e.target.value })}
+                  className="w-full bg-navy-800/60 border border-navy-700 rounded-xl px-4 py-3 text-white text-sm placeholder-slate-600 transition-all duration-200" />
+                <textarea placeholder="Sua mensagem..." rows={5} value={form.message}
+                  onChange={e => setForm({ ...form, message: e.target.value })}
+                  className="w-full bg-navy-800/60 border border-navy-700 rounded-xl px-4 py-3 text-white text-sm placeholder-slate-600 resize-none transition-all duration-200" />
+                <button onClick={handleSubmit}
+                  className="w-full py-3 bg-gold-400 hover:bg-gold-300 text-navy-950 font-semibold rounded-xl transition-all duration-200 hover:shadow-lg hover:shadow-gold-400/20">
+                  Enviar Mensagem
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── FOOTER ────────────────────────────────────────────────────────────────────
+
+function Footer() {
+  return (
+    <footer className="border-t border-navy-800 py-8">
+      <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-slate-500 text-sm">
+        <span className="font-display font-bold text-white">LM<span className="text-gold-400">.</span></span>
+        <span>© {new Date().getFullYear()} Leandro Machado. Todos os direitos reservados.</span>
+        <span>Feito com React + Tailwind CSS</span>
+      </div>
+    </footer>
+  );
+}
+
+// ── APP ───────────────────────────────────────────────────────────────────────
+
+function App() {
+  return (
+    <>
+      <Navbar />
+      <Hero />
+      <About />
+      <Projects />
+      <Experiences />
+      <Contact />
+      <Footer />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
